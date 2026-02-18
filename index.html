@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EQ Quest — Emotional Intelligence Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1828;
+    --card: #211f33;
+    --accent1: #ff6b6b;
+    --accent2: #ffd93d;
+    --accent3: #6bcb77;
+    --accent4: #4d96ff;
+    --accent5: #c77dff;
+    --text: #fffffe;
+    --muted: #a7a3c2;
+    --glow1: rgba(255,107,107,0.15);
+    --glow2: rgba(255,217,61,0.15);
+    --glow3: rgba(107,203,119,0.15);
+    --glow4: rgba(77,150,255,0.15);
+    --glow5: rgba(199,125,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 10% 20%, rgba(255,107,107,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(77,150,255,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(199,125,255,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* =================== SCREENS =================== */
+  .screen { display: none; animation: fadeUp 0.6s ease both; }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 0 20px rgba(255,217,61,0.2); }
+    50%      { box-shadow: 0 0 40px rgba(255,217,61,0.5); }
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  @keyframes bounceIn {
+    0%   { transform: scale(0.5); opacity: 0; }
+    70%  { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-8px); }
+    40%     { transform: translateX(8px); }
+    60%     { transform: translateX(-5px); }
+    80%     { transform: translateX(5px); }
+  }
+
+  /* =================== INTRO SCREEN =================== */
+  #intro {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .eq-orb {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 40px;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--accent1) 0deg 72deg,
+      var(--accent2) 72deg 144deg,
+      var(--accent3) 144deg 216deg,
+      var(--accent4) 216deg 288deg,
+      var(--accent5) 288deg 360deg
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: pulseGlow 3s ease infinite;
+  }
+
+  .eq-orb::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .eq-orb-inner {
+    position: relative;
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    background: conic-gradient(
+      var(--accent1), var(--accent2), var(--accent3), var(--accent4), var(--accent5), var(--accent1)
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  h1 .highlight {
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 17px;
+    font-weight: 300;
+    margin-bottom: 48px;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+
+  .components-preview {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .comp-badge {
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    border: 1px solid;
+    transition: transform 0.2s;
+  }
+
+  .comp-badge:hover { transform: scale(1.08); }
+  .comp-badge.c1 { color: var(--accent1); border-color: var(--accent1); background: var(--glow1); }
+  .comp-badge.c2 { color: var(--accent2); border-color: var(--accent2); background: var(--glow2); }
+  .comp-badge.c3 { color: var(--accent3); border-color: var(--accent3); background: var(--glow3); }
+  .comp-badge.c4 { color: var(--accent4); border-color: var(--accent4); background: var(--glow4); }
+  .comp-badge.c5 { color: var(--accent5); border-color: var(--accent5); background: var(--glow5); }
+
+  .btn {
+    display: inline-block;
+    padding: 16px 44px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    color: #0f0e17;
+    box-shadow: 0 8px 30px rgba(255,107,107,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 14px 40px rgba(255,107,107,0.45);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .btn-outline:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.4);
+  }
+
+  /* =================== GAME SCREEN =================== */
+  #game { padding: 30px 0; }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .score-icon { font-size: 18px; }
+  .score-val { color: var(--accent2); font-weight: 700; }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 180px;
+    max-width: 320px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent4));
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .streak-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .streak-fire { font-size: 18px; }
+
+  /* Question card */
+  .question-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 36px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent4), var(--accent5));
+  }
+
+  .eq-component-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .scenario-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3vw, 24px);
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .scenario-context {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 12px;
+    padding: 16px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    border-left: 3px solid rgba(255,255,255,0.1);
+  }
+
+  /* Answer options */
+  .options-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 18px 22px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.06);
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.25s;
+  }
+
+  .option-btn.correct {
+    background: rgba(107,203,119,0.12);
+    border-color: var(--accent3);
+    animation: bounceIn 0.4s ease;
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--accent3);
+    color: #0f0e17;
+  }
+
+  .option-btn.wrong {
+    background: rgba(255,107,107,0.1);
+    border-color: var(--accent1);
+    animation: shake 0.4s ease;
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--accent1);
+    color: #0f0e17;
+  }
+
+  .option-btn.reveal {
+    background: rgba(107,203,119,0.06);
+    border-color: rgba(107,203,119,0.3);
+  }
+
+  /* Feedback panel */
+  .feedback-panel {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-top: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    animation: fadeUp 0.4s ease both;
+    display: none;
+  }
+
+  .feedback-panel.show { display: block; }
+
+  .feedback-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .feedback-emoji { font-size: 22px; }
+
+  .feedback-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .feedback-insight {
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .feedback-insight strong { color: var(--text); }
+
+  .next-btn-wrap {
+    text-align: right;
+    margin-top: 20px;
+  }
+
+  /* Lifeline bar */
+  .lifeline-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .lifeline-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 100px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lifeline-btn:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .lifeline-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* =================== EQ METER =================== */
+  .eq-meters {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .meters-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .meter-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .meter-label {
+    width: 120px;
+    font-size: 13px;
+    color: var(--muted);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .meter-label .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .meter-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .meter-score {
+    width: 36px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* =================== RESULTS SCREEN =================== */
+  #results { padding: 40px 0; text-align: center; }
+
+  .results-hero {
+    margin-bottom: 40px;
+  }
+
+  .results-orb {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: bounceIn 0.6s ease;
+  }
+
+  .results-score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .results-score-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  .results-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 40px);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .results-subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* Component report */
+  .component-report {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+    text-align: left;
+  }
+
+  .comp-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s;
+  }
+
+  .comp-card:hover { transform: translateY(-4px); }
+
+  .comp-card-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+
+  .comp-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .comp-card-score {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .comp-card-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .comp-card-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease 0.3s;
+    width: 0%;
+  }
+
+  .comp-card-tip {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .comp-card-tip strong { color: var(--text); }
+
+  /* Strategies */
+  .strategies-section {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 32px;
+    text-align: left;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .strategies-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .strategy-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .strategy-item:last-child { border-bottom: none; }
+
+  .strategy-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .strategy-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .strategy-text strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 15px; }
+
+  .results-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* =================== INSTRUCTION SCREEN =================== */
+  #tutorial {
+    padding: 40px 0;
+  }
+
+  .tutorial-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 32px 0 40px;
+  }
+
+  .tutorial-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    text-align: center;
+  }
+
+  .tutorial-icon { font-size: 36px; margin-bottom: 12px; }
+  .tutorial-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .tutorial-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* =================== UTILS =================== */
+  .section-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .section-header p { color: var(--muted); font-size: 15px; }
+
+  .text-center { text-align: center; }
+
+  /* =================== TROPHY RANKS =================== */
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================== -->
+<!-- INTRO SCREEN -->
+<!-- =========================================================== -->
+<div id="intro" class="screen active">
+  <div class="container">
+    <div class="eq-orb">
+      <div class="eq-orb-inner">EQ</div>
+    </div>
+    <h1>Welcome to<br><span class="highlight">EQ Quest</span></h1>
+    <p class="tagline">An interactive journey through Emotional Intelligence. Face real-world scenarios, make choices, and discover your EQ profile — based on Daniel Goleman's 5 Components.</p>
+    <div class="components-preview">
+      <div class="comp-badge c1">🔍 Self-Awareness</div>
+      <div class="comp-badge c2">🧘 Self-Regulation</div>
+      <div class="comp-badge c3">🚀 Motivation</div>
+      <div class="comp-badge c4">🤝 Empathy</div>
+      <div class="comp-badge c5">🌐 Social Skills</div>
+    </div>
+    <button class="btn btn-primary" onclick="showScreen('tutorial')">Begin Your Quest →</button>
+  </div>
+</div>
+
+<!-- =========================================================== -->
+<!-- TUTORIAL SCREEN -->
+<!-- =========================================================== -->
+<div id="tutorial" class="screen">
+  <div class="container">
+    <div class="section-header">
+      <h2>How to Play</h2>
+      <p>15 scenarios across 5 EQ dimensions. Your choices shape your profile.</p>
+    </div>
+    <div class="tutorial-grid">
+      <div class="tutorial-card">
+        <div class="tutorial-icon">📖</div>
+        <h3>Read the Scenario</h3>
+        <p>Each question presents a real-world situation at work, home, or social settings.</p>
+      </div>
+      <div class="tutorial-card">
+        <div class="tutorial-icon">✅</div>
+        <h3>Choose Wisely</h3>
+        <p>Pick the response that best reflects emotionally intelligent behaviour.</p>
+      </div>
+      <div class="tutorial-card">
+        <div class="tutorial-icon">💡</div>
+        <h3>Learn & Reflect</h3>
+        <p>Every answer reveals insight into that EQ component and why it matters.</p>
+      </div>
+      <div class="tutorial-card">
+        <div class="tutorial-icon">🏆</div>
+        <h3>Earn Your Profile</h3>
+        <p>See your strengths across all 5 dimensions and get personalised strategies.</p>
+      </div>
+    </div>
+    <div style="margin-bottom:20px; background:var(--card); border-radius:16px; padding:20px; border:1px solid rgba(255,255,255,0.06);">
+      <p style="font-size:14px; color:var(--muted); margin-bottom:12px;"><strong style="color:var(--text);">🛟 Lifelines</strong> — You have 3 lifelines per game:</p>
+      <p style="font-size:13px; color:var(--muted);">🔎 <strong style="color:var(--text);">Eliminate</strong> — Remove 2 wrong answers &nbsp;|&nbsp; 💬 <strong style="color:var(--text);">Hint</strong> — Get a guiding clue &nbsp;|&nbsp; ⏭️ <strong style="color:var(--text);">Skip</strong> — Skip without penalty</p>
+    </div>
+    <div class="text-center">
+      <button class="btn btn-primary" onclick="startGame()">Start Game →</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================== -->
+<!-- GAME SCREEN -->
+<!-- =========================================================== -->
+<div id="game" class="screen">
+  <div class="container">
+    <div class="game-header">
+      <div class="score-display">
+        <span class="score-icon">⭐</span>
+        <span>Score:</span>
+        <span class="score-val" id="scoreDisplay">0</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progress</span>
+          <span id="questionCounter">1 / 15</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="streak-display">
+        <span class="streak-fire">🔥</span>
+        <span id="streakDisplay">0 streak</span>
+      </div>
+    </div>
+
+    <!-- EQ Meters -->
+    <div class="eq-meters">
+      <div class="meters-title">Your EQ Profile</div>
+      <div class="meter-row">
+        <div class="meter-label"><div class="dot" style="background:var(--accent1)"></div>Self-Awareness</div>
+        <div class="meter-track"><div class="meter-fill" id="m0" style="background:var(--accent1)"></div></div>
+        <div class="meter-score" id="ms0">0%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label"><div class="dot" style="background:var(--accent2)"></div>Self-Regulation</div>
+        <div class="meter-track"><div class="meter-fill" id="m1" style="background:var(--accent2)"></div></div>
+        <div class="meter-score" id="ms1">0%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label"><div class="dot" style="background:var(--accent3)"></div>Motivation</div>
+        <div class="meter-track"><div class="meter-fill" id="m2" style="background:var(--accent3)"></div></div>
+        <div class="meter-score" id="ms2">0%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label"><div class="dot" style="background:var(--accent4)"></div>Empathy</div>
+        <div class="meter-track"><div class="meter-fill" id="m3" style="background:var(--accent4)"></div></div>
+        <div class="meter-score" id="ms3">0%</div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-label"><div class="dot" style="background:var(--accent5)"></div>Social Skills</div>
+        <div class="meter-track"><div class="meter-fill" id="m4" style="background:var(--accent5)"></div></div>
+        <div class="meter-score" id="ms4">0%</div>
+      </div>
+    </div>
+
+    <!-- Lifelines -->
+    <div class="lifeline-bar">
+      <button class="lifeline-btn" id="ll-eliminate" onclick="useLifeline('eliminate')">🔎 Eliminate (3)</button>
+      <button class="lifeline-btn" id="ll-hint" onclick="useLifeline('hint')">💬 Hint (3)</button>
+      <button class="lifeline-btn" id="ll-skip" onclick="useLifeline('skip')">⏭️ Skip (3)</button>
+    </div>
+
+    <!-- Question Card -->
+    <div class="question-card" id="questionCard">
+      <div class="eq-component-tag" id="componentTag"></div>
+      <div class="scenario-label">Scenario</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="scenario-context" id="scenarioContext"></div>
+    </div>
+
+    <!-- Options -->
+    <div class="options-grid" id="optionsGrid"></div>
+
+    <!-- Feedback -->
+    <div class="feedback-panel" id="feedbackPanel">
+      <div class="feedback-header">
+        <span class="feedback-emoji" id="feedbackEmoji"></span>
+        <span id="feedbackTitle"></span>
+      </div>
+      <div class="feedback-text" id="feedbackText"></div>
+      <div class="feedback-insight" id="feedbackInsight"></div>
+      <div class="next-btn-wrap">
+        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================== -->
+<!-- RESULTS SCREEN -->
+<!-- =========================================================== -->
+<div id="results" class="screen">
+  <div class="container">
+    <div class="results-hero">
+      <div class="results-orb" id="resultsOrb">
+        <div class="results-score-big" id="resultsBigScore"></div>
+        <div class="results-score-label">/ 15 pts</div>
+      </div>
+      <div class="rank-badge" id="rankBadge"></div>
+      <div class="results-title" id="resultsTitle"></div>
+      <div class="results-subtitle" id="resultsSubtitle"></div>
+    </div>
+
+    <div class="component-report" id="componentReport"></div>
+
+    <div class="strategies-section">
+      <div class="strategies-title">🧠 7 EQ Development Strategies</div>
+      <div id="strategiesList"></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn btn-primary" onclick="restartGame()">Play Again 🔄</button>
+      <button class="btn btn-outline" onclick="showScreen('intro')">← Home</button>
+    </div>
+    <p style="text-align:center; margin-top:24px; font-size:12px; color:var(--muted);">Based on Daniel Goleman's EQ Framework · Source: EWF International</p>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const COMPONENTS = [
+  { name: 'Self-Awareness',  icon: '🔍', color: 'var(--accent1)', glow: 'rgba(255,107,107,0.2)',  key: 0 },
+  { name: 'Self-Regulation', icon: '🧘', color: 'var(--accent2)', glow: 'rgba(255,217,61,0.2)',   key: 1 },
+  { name: 'Motivation',      icon: '🚀', color: 'var(--accent3)', glow: 'rgba(107,203,119,0.2)',  key: 2 },
+  { name: 'Empathy',         icon: '🤝', color: 'var(--accent4)', glow: 'rgba(77,150,255,0.2)',   key: 3 },
+  { name: 'Social Skills',   icon: '🌐', color: 'var(--accent5)', glow: 'rgba(199,125,255,0.2)',  key: 4 },
+];
+
+const QUESTIONS = [
+  {
+    comp: 0,
+    scenario: "During a team meeting, you notice you've been snapping at colleagues all morning.",
+    question: "What's the most emotionally intelligent first step?",
+    options: [
+      { text: "Acknowledge to yourself that something is affecting your mood and pause to identify what it is.", correct: true },
+      { text: "Push through — emotions shouldn't affect professional behaviour.", correct: false },
+      { text: "Apologise immediately and profusely to everyone.", correct: false },
+      { text: "Blame the hectic schedule for your irritability.", correct: false },
+    ],
+    feedback: {
+      correct: "Spot on! Self-awareness means recognising your emotional state without judgment before acting.",
+      wrong: "Self-awareness starts with honest internal recognition — not suppression or deflection.",
+      insight: "💡 High self-awareness means you notice emotional patterns as they arise, giving you the power to choose your response."
+    }
+  },
+  {
+    comp: 1,
+    scenario: "You receive a scathing email from a colleague that you feel is unfair and aggressive.",
+    question: "How do you self-regulate your response?",
+    options: [
+      { text: "Write a sharp reply immediately while the emotion is fresh and authentic.", correct: false },
+      { text: "Step away, take a few deep breaths, then draft a calm, factual response.", correct: true },
+      { text: "Forward the email to your manager to handle it.", correct: false },
+      { text: "Ignore it completely — silence is always the best policy.", correct: false },
+    ],
+    feedback: {
+      correct: "Excellent! Pausing before responding is the hallmark of self-regulation in action.",
+      wrong: "Reacting from a charged state rarely leads to good outcomes. Regulation means creating space between stimulus and response.",
+      insight: "💡 Self-regulation doesn't mean suppressing feelings — it means channelling them constructively."
+    }
+  },
+  {
+    comp: 2,
+    scenario: "You've been passed over for a promotion you worked hard for.",
+    question: "Which response best demonstrates Motivation (internal drive)?",
+    options: [
+      { text: "Quietly update your CV and start looking for other opportunities.", correct: false },
+      { text: "Ask for detailed feedback, set new development goals, and recommit with renewed energy.", correct: true },
+      { text: "Accept that the system is unfair and lower your expectations.", correct: false },
+      { text: "Work longer hours immediately to prove yourself.", correct: false },
+    ],
+    feedback: {
+      correct: "Yes! Internally motivated people see setbacks as data for growth, not proof of failure.",
+      wrong: "EQ motivation is about intrinsic drive — using challenges as fuel rather than as reasons to quit or overcompensate.",
+      insight: "💡 Goleman's motivation component includes resilience, optimism, and a drive to improve for internal reasons — not just external rewards."
+    }
+  },
+  {
+    comp: 3,
+    scenario: "A quiet team member says 'I'm fine' but appears visibly withdrawn and tired.",
+    question: "What's the most empathetic response?",
+    options: [
+      { text: "Accept their answer — they said they're fine, so respect that.", correct: false },
+      { text: "Tell them about a time you felt the same way to show solidarity.", correct: false },
+      { text: "Privately check in later: 'I noticed you seem a bit off today — is there anything I can support you with?'", correct: true },
+      { text: "Raise it in the team meeting so everyone can offer help.", correct: false },
+    ],
+    feedback: {
+      correct: "Beautiful empathy! You noticed the gap between words and non-verbal cues, and acted privately and caringly.",
+      wrong: "Empathy means sensing what someone is actually experiencing — not just taking words at face value.",
+      insight: "💡 Empathy involves perspective-taking, emotional attunement, and responding to emotional cues others may not even voice."
+    }
+  },
+  {
+    comp: 4,
+    scenario: "Two team members are in open conflict and it's affecting the whole group's morale.",
+    question: "How do you use social skills to address this?",
+    options: [
+      { text: "Stay out of it — it's not your place to get involved.", correct: false },
+      { text: "Privately mediate: listen to each person, find common ground, and facilitate a constructive conversation.", correct: true },
+      { text: "Call a group meeting to air grievances openly.", correct: false },
+      { text: "Escalate straight to HR to let them handle it.", correct: false },
+    ],
+    feedback: {
+      correct: "Brilliant! Social intelligence means reading the room and facilitating resolution with care.",
+      wrong: "Social skills include managing conflict, building rapport, and navigating difficult interpersonal dynamics constructively.",
+      insight: "💡 Goleman describes social skills as the ability to manage relationships and inspire others — especially under tension."
+    }
+  },
+  {
+    comp: 0,
+    scenario: "In a presentation, you realise your voice is shaking and your mind has gone blank.",
+    question: "What does self-awareness tell you to do?",
+    options: [
+      { text: "Tell yourself 'I'm terrible at this' and rush to finish.", correct: false },
+      { text: "Recognise it as anxiety, pause briefly, take a breath, and use a centering phrase.", correct: true },
+      { text: "Stop and apologise to the audience for your nerves.", correct: false },
+      { text: "Power through and pretend nothing is happening.", correct: false },
+    ],
+    feedback: {
+      correct: "Yes! Naming the emotion ('I'm feeling anxious') gives you agency over it rather than being hijacked by it.",
+      wrong: "Self-awareness under pressure means labelling the emotion to reduce its intensity — not fighting or hiding it.",
+      insight: "💡 Research shows that labelling emotions ('affect labelling') reduces amygdala reactivity and restores rational thinking."
+    }
+  },
+  {
+    comp: 1,
+    scenario: "Your team keeps repeating the same mistakes and it's genuinely frustrating you.",
+    question: "Which option best demonstrates self-regulation in leadership?",
+    options: [
+      { text: "Express your frustration clearly so they understand the seriousness.", correct: false },
+      { text: "Silently handle everything yourself to avoid conflict.", correct: false },
+      { text: "Channel the frustration into designing better systems and clearer processes with the team.", correct: true },
+      { text: "Document every mistake to build a case for HR.", correct: false },
+    ],
+    feedback: {
+      correct: "Excellent! Self-regulation means using frustration as information to drive constructive change.",
+      wrong: "Great self-regulation isn't suppression or explosion — it's redirecting emotional energy productively.",
+      insight: "💡 Emotionally regulated leaders transform negative emotions into actionable improvements rather than letting them fester."
+    }
+  },
+  {
+    comp: 2,
+    scenario: "A project you've poured months into gets cancelled at the last minute.",
+    question: "Which reaction reflects high EQ motivation?",
+    options: [
+      { text: "Grieve briefly, then extract learnings and channel your energy into the next challenge.", correct: true },
+      { text: "Feel defeated and take a few weeks off to recover.", correct: false },
+      { text: "Demand an explanation and push leadership to reconsider.", correct: false },
+      { text: "Question whether you should have invested so much effort.", correct: false },
+    ],
+    feedback: {
+      correct: "Exactly! Resilience and the ability to reframe setbacks are core to EQ motivation.",
+      wrong: "Motivated people don't avoid the pain of loss — they process it and find meaning in moving forward.",
+      insight: "💡 Goleman links motivation to optimism and resilience — the ability to persist despite failure and find energy for what's next."
+    }
+  },
+  {
+    comp: 3,
+    scenario: "A client is upset about a problem that wasn't caused by your team, but they're directing their frustration at you.",
+    question: "What's the most empathetic professional response?",
+    options: [
+      { text: "Calmly explain that it wasn't your team's fault and redirect blame appropriately.", correct: false },
+      { text: "Acknowledge their frustration, validate how disruptive this must be, and commit to solving it together.", correct: true },
+      { text: "Apologise and accept blame to de-escalate the situation quickly.", correct: false },
+      { text: "Escalate to a senior leader who can handle the client directly.", correct: false },
+    ],
+    feedback: {
+      correct: "Outstanding! Empathy first — solving the emotional reality before the practical one is key.",
+      wrong: "Empathy isn't about who's right — it's about acknowledging someone's experience before launching into solutions.",
+      insight: "💡 Customers (and people generally) need to feel heard before they can receive solutions. Empathy unlocks problem-solving."
+    }
+  },
+  {
+    comp: 4,
+    scenario: "You're leading a new team and people seem reluctant to share ideas openly.",
+    question: "What social skill helps most here?",
+    options: [
+      { text: "Set a rule that everyone must contribute a certain number of ideas per meeting.", correct: false },
+      { text: "Model vulnerability by sharing your own imperfect ideas first, invite opinions, and celebrate contributions.", correct: true },
+      { text: "One-on-one ask why people aren't participating and give them feedback.", correct: false },
+      { text: "Invite an external facilitator to break the tension.", correct: false },
+    ],
+    feedback: {
+      correct: "Masterful! Creating psychological safety through modelling vulnerability is advanced social leadership.",
+      wrong: "Social skill in leadership is about creating an environment where others feel safe to bring their full potential.",
+      insight: "💡 Amy Edmondson's research on psychological safety shows it's the top predictor of team performance — and EQ creates it."
+    }
+  },
+  {
+    comp: 0,
+    scenario: "You catch yourself feeling envious of a colleague's success and praise from leadership.",
+    question: "Self-awareness in this moment means...",
+    options: [
+      { text: "Suppressing the envy — it's an unworthy emotion for a professional.", correct: false },
+      { text: "Acknowledging the envy, examining what it reveals about your own unmet needs or values.", correct: true },
+      { text: "Using the envy as motivation to outperform your colleague.", correct: false },
+      { text: "Sharing your feelings with the colleague to keep things honest.", correct: false },
+    ],
+    feedback: {
+      correct: "Deep self-awareness! Envy is often a signal pointing toward something you value and haven't yet achieved.",
+      wrong: "All emotions carry information. Self-awareness means reading that information honestly, not judging yourself for having it.",
+      insight: "💡 Emotions like envy can reveal unmet values (recognition, achievement). Awareness turns them into insight rather than poison."
+    }
+  },
+  {
+    comp: 1,
+    scenario: "In a heated negotiation, the other party makes a personal comment about your competence.",
+    question: "How does a self-regulated person respond?",
+    options: [
+      { text: "Fire back with equal sharpness to establish that you won't be pushed around.", correct: false },
+      { text: "Pretend you didn't hear it and move on.", correct: false },
+      { text: "Pause, take a breath, then calmly say 'I'd like to keep this focused on the issue, not personal attributes.'", correct: true },
+      { text: "Adjourn the meeting immediately until things calm down.", correct: false },
+    ],
+    feedback: {
+      correct: "Masterful self-regulation under pressure! Naming the boundary calmly is far more powerful than retaliation.",
+      wrong: "Under provocation, the self-regulated person holds their centre and redirects rather than retaliates or avoids.",
+      insight: "💡 Staying calm under personal attack is one of the highest demonstrations of emotional self-regulation."
+    }
+  },
+  {
+    comp: 2,
+    scenario: "You're working on a long-term goal that feels distant and the daily grind is draining.",
+    question: "Which motivated behaviour sustains you?",
+    options: [
+      { text: "Focus on the end reward to stay inspired.", correct: false },
+      { text: "Break the goal into milestones, celebrate small wins, and reconnect with your personal 'why'.", correct: true },
+      { text: "Set a deadline to force urgency and adrenaline.", correct: false },
+      { text: "Ask someone else to take over parts of the project.", correct: false },
+    ],
+    feedback: {
+      correct: "Yes! Sustainable motivation comes from meaning, small wins, and clarity of purpose — not just end rewards.",
+      wrong: "EQ motivation is intrinsic — fuelled by purpose, personal growth and progress milestones, not just external pressure.",
+      insight: "💡 Goleman ties motivation to goal-orientation and the ability to delay gratification with optimism for the long-term."
+    }
+  },
+  {
+    comp: 3,
+    scenario: "A team member from a very different cultural background expresses discomfort with your team's direct feedback style.",
+    question: "What's the empathetic, high-EQ response?",
+    options: [
+      { text: "Explain that directness is your team culture and everyone adapts over time.", correct: false },
+      { text: "Avoid giving them feedback at all to prevent discomfort.", correct: false },
+      { text: "Explore their perspective with genuine curiosity, adjust your style, and find a shared approach that respects both cultures.", correct: true },
+      { text: "Treat them exactly like everyone else — consistency is fairness.", correct: false },
+    ],
+    feedback: {
+      correct: "Brilliant! Cultural empathy means recognising that 'different' isn't 'wrong' and adapting with genuine respect.",
+      wrong: "Empathy across difference is one of the most important EQ skills — it requires curiosity, flexibility and genuine openness.",
+      insight: "💡 High-empathy leaders adapt their style to the individual, recognising that equal treatment isn't always equitable treatment."
+    }
+  },
+  {
+    comp: 4,
+    scenario: "You need to deliver difficult feedback to a high performer who's been creating tension in the team.",
+    question: "Which approach uses social skills most effectively?",
+    options: [
+      { text: "Be fully honest and direct — they're a high performer who can handle tough truths.", correct: false },
+      { text: "Soften the feedback so much that the core message is lost to preserve the relationship.", correct: false },
+      { text: "Use a private, structured conversation: acknowledge strengths, describe specific impact, invite reflection, and co-create a path forward.", correct: true },
+      { text: "Let the team give feedback collectively so it has more weight.", correct: false },
+    ],
+    feedback: {
+      correct: "Excellent! This approach balances honesty with care — the definition of EQ-driven communication.",
+      wrong: "Social skill in delivering hard messages is about being clear AND kind — neither brutal honesty nor fuzzy avoidance.",
+      insight: "💡 Research shows feedback lands best when it's specific, non-threatening, and positions the person as capable of change."
+    }
+  },
+];
+
+const STRATEGIES = [
+  { title: "Practice mindful self-reflection", text: "Spend 5 minutes daily journaling your emotional reactions and what triggered them. Over time, patterns emerge." },
+  { title: "Develop an emotional vocabulary", text: "Move beyond 'angry' or 'sad' — learn to name nuanced emotions like 'frustrated', 'overlooked', or 'anxious'. Precision gives power." },
+  { title: "Pause before reacting", text: "Build the habit of the 'pause' — even 10 seconds before responding to emotionally charged situations can shift everything." },
+  { title: "Seek feedback actively", text: "Ask trusted colleagues: 'How did I handle that situation?' External perspective reveals blind spots self-reflection misses." },
+  { title: "Practice perspective-taking daily", text: "In every interaction, ask 'What might this feel like from their position?' Build this as a default question, not an afterthought." },
+  { title: "Set meaningful goals tied to values", text: "Motivation deepens when goals connect to personal values. Regularly revisit your 'why' behind what you're working towards." },
+  { title: "Invest in relationships intentionally", text: "Social skills grow through practice. Have one meaningful, unhurried conversation per week with a colleague outside your usual circle." },
+];
+
+// ===================== STATE =====================
+let state = {
+  currentQ: 0,
+  score: 0,
+  streak: 0,
+  compScores: [0, 0, 0, 0, 0],
+  compMax: [0, 0, 0, 0, 0],
+  lifelines: { eliminate: 3, hint: 3, skip: 3 },
+  answered: false,
+  hintShown: false,
+  shuffledQ: [],
+};
+
+// ===================== UTILS =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===================== GAME =====================
+function startGame() {
+  state = {
+    currentQ: 0, score: 0, streak: 0,
+    compScores: [0,0,0,0,0], compMax: [0,0,0,0,0],
+    lifelines: { eliminate: 3, hint: 3, skip: 3 },
+    answered: false, hintShown: false,
+    shuffledQ: shuffle(QUESTIONS),
+  };
+  updateLifelineUI();
+  updateScoreUI();
+  showScreen('game');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = state.shuffledQ[state.currentQ];
+  const comp = COMPONENTS[q.comp];
+  state.answered = false;
+  state.hintShown = false;
+
+  // update progress
+  const total = state.shuffledQ.length;
+  document.getElementById('questionCounter').textContent = `${state.currentQ + 1} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(state.currentQ / total) * 100}%`;
+
+  // component tag
+  const tag = document.getElementById('componentTag');
+  tag.textContent = comp.icon + ' ' + comp.name;
+  tag.style.cssText = `background: ${comp.glow}; color: ${comp.color}; border: 1px solid ${comp.color}40;`;
+
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('scenarioContext').textContent = q.scenario;
+
+  // shuffle options for display
+  const letters = ['A', 'B', 'C', 'D'];
+  const opts = shuffle(q.options.map((o, i) => ({ ...o, origIdx: i })));
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.correct = opt.correct;
+    btn.id = `opt-${i}`;
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(btn, q, opt.correct);
+    grid.appendChild(btn);
+  });
+
+  // hide feedback
+  const fp = document.getElementById('feedbackPanel');
+  fp.classList.remove('show');
+
+  // track max per component
+  state.compMax[q.comp] = (state.compMax[q.comp] || 0) + 1;
+}
+
+function selectOption(btn, q, isCorrect) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => { b.disabled = true; });
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    state.score++;
+    state.streak++;
+    state.compScores[q.comp] = (state.compScores[q.comp] || 0) + 1;
+  } else {
+    btn.classList.add('wrong');
+    state.streak = 0;
+    // reveal correct
+    allBtns.forEach(b => {
+      if (b.dataset.correct === 'true') b.classList.add('reveal');
+    });
+  }
+
+  updateScoreUI();
+  updateMeters();
+  showFeedback(q, isCorrect);
+}
+
+function showFeedback(q, isCorrect) {
+  const fp = document.getElementById('feedbackPanel');
+  document.getElementById('feedbackEmoji').textContent = isCorrect ? '🎉' : '💡';
+  document.getElementById('feedbackTitle').textContent = isCorrect ? 'Excellent choice!' : 'Not quite — here\'s why:';
+  document.getElementById('feedbackText').textContent = isCorrect ? q.feedback.correct : q.feedback.wrong;
+  document.getElementById('feedbackInsight').innerHTML = q.feedback.insight;
+  fp.classList.add('show');
+
+  const isLast = state.currentQ === state.shuffledQ.length - 1;
+  document.getElementById('nextBtn').textContent = isLast ? 'See Results 🏆' : 'Next →';
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= state.shuffledQ.length) {
+    showResults();
+    return;
+  }
+  renderQuestion();
+  window.scrollTo(0,0);
+}
+
+function updateScoreUI() {
+  document.getElementById('scoreDisplay').textContent = state.score;
+  document.getElementById('streakDisplay').textContent = `${state.streak} streak`;
+}
+
+function updateMeters() {
+  state.compMax.forEach((max, i) => {
+    const pct = max > 0 ? Math.round((state.compScores[i] / max) * 100) : 0;
+    document.getElementById(`m${i}`).style.width = pct + '%';
+    document.getElementById(`ms${i}`).textContent = pct + '%';
+  });
+}
+
+// ===================== LIFELINES =====================
+function useLifeline(type) {
+  if (state.answered || state.lifelines[type] <= 0) return;
+
+  if (type === 'eliminate') {
+    state.lifelines.eliminate--;
+    const allBtns = Array.from(document.querySelectorAll('.option-btn'));
+    const wrongBtns = allBtns.filter(b => b.dataset.correct !== 'true');
+    let removed = 0;
+    for (const b of wrongBtns) {
+      if (removed >= 2) break;
+      b.disabled = true;
+      b.style.opacity = '0.25';
+      removed++;
+    }
+  } else if (type === 'hint') {
+    state.lifelines.hint--;
+    if (!state.hintShown) {
+      state.hintShown = true;
+      const q = state.shuffledQ[state.currentQ];
+      const comp = COMPONENTS[q.comp];
+      const panel = document.getElementById('feedbackPanel');
+      document.getElementById('feedbackEmoji').textContent = '💬';
+      document.getElementById('feedbackTitle').textContent = `Hint: Think about ${comp.name}`;
+      document.getElementById('feedbackText').textContent = `Look for the response that best demonstrates ${comp.name} — ask yourself: which option shows genuine emotional awareness rather than avoidance, reaction, or external blame?`;
+      document.getElementById('feedbackInsight').textContent = `This question tests the "${comp.name}" component of EQ.`;
+      document.getElementById('nextBtn').style.display = 'none';
+      panel.classList.add('show');
+      setTimeout(() => {
+        panel.classList.remove('show');
+        document.getElementById('nextBtn').style.display = '';
+      }, 4000);
+    }
+  } else if (type === 'skip') {
+    state.lifelines.skip--;
+    state.answered = true;
+    nextQuestion();
+  }
+
+  updateLifelineUI();
+}
+
+function updateLifelineUI() {
+  const types = ['eliminate', 'hint', 'skip'];
+  const labels = { eliminate: '🔎 Eliminate', hint: '💬 Hint', skip: '⏭️ Skip' };
+  types.forEach(t => {
+    const btn = document.getElementById(`ll-${t}`);
+    const n = state.lifelines[t];
+    btn.textContent = `${labels[t]} (${n})`;
+    btn.disabled = n <= 0;
+  });
+}
+
+// ===================== RESULTS =====================
+function showResults() {
+  const total = state.shuffledQ.length;
+  const pct = Math.round((state.score / total) * 100);
+
+  // Rank
+  let rank, rankColor, title, subtitle;
+  if (pct >= 87) {
+    rank = '🏆 EQ Luminary'; rankColor = 'linear-gradient(135deg,#ffd93d,#ff6b6b)'; 
+    title = 'Exceptional Emotional Intelligence'; subtitle = "You demonstrate mastery across all five EQ dimensions. Your emotional awareness and social fluency make you a natural leader and a trusted presence in any room.";
+  } else if (pct >= 67) {
+    rank = '⭐ EQ Champion'; rankColor = 'linear-gradient(135deg,#4d96ff,#c77dff)';
+    title = 'Strong Emotional Intelligence'; subtitle = "You have well-developed EQ skills and navigate most emotional situations with clarity and care. A few targeted areas remain to grow into your full potential.";
+  } else if (pct >= 47) {
+    rank = '🌱 EQ Practitioner'; rankColor = 'linear-gradient(135deg,#6bcb77,#4d96ff)';
+    title = 'Developing Emotional Intelligence'; subtitle = "You have a solid foundation and clear strengths — with intention and practice, your EQ skills can develop significantly across all dimensions.";
+  } else {
+    rank = '🔭 EQ Explorer'; rankColor = 'linear-gradient(135deg,#a7a3c2,#6bcb77)';
+    title = 'Beginning Your EQ Journey'; subtitle = "Every master was once a beginner. This is your baseline — use the strategies below to begin building the emotional intelligence that transforms relationships and leadership.";
+  }
+
+  // Orb
+  const orb = document.getElementById('resultsOrb');
+  orb.style.background = rankColor;
+  orb.style.boxShadow = `0 0 60px rgba(255,217,61,0.3)`;
+  const inner = document.createElement('div');
+  orb.innerHTML = `<div style="position:relative;z-index:1;"><div class="results-score-big">${state.score}</div><div class="results-score-label">/ ${total} pts</div></div>`;
+  orb.style.position = 'relative';
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:absolute;inset:8px;border-radius:50%;background:var(--bg);';
+  orb.insertBefore(overlay, orb.firstChild);
+
+  // Rank badge
+  const rb = document.getElementById('rankBadge');
+  rb.textContent = rank;
+  rb.style.cssText = `background:${rankColor};color:#0f0e17;`;
+
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsSubtitle').textContent = subtitle;
+
+  // Component cards
+  const report = document.getElementById('componentReport');
+  report.innerHTML = '';
+
+  const compTips = [
+    "Practice daily journalling to track emotional patterns and triggers.",
+    "Use the 'pause-and-name' technique: label your emotion before responding.",
+    "Connect each goal to a personal value to sustain internal motivation.",
+    "Ask 'how might they be experiencing this?' before responding in tense moments.",
+    "Invest in one intentional relationship-building conversation each week.",
+  ];
+
+  COMPONENTS.forEach((comp, i) => {
+    const max = state.compMax[i] || 0;
+    const got = state.compScores[i] || 0;
+    const pctComp = max > 0 ? Math.round((got / max) * 100) : 0;
+
+    const card = document.createElement('div');
+    card.className = 'comp-card';
+    card.style.borderColor = comp.color + '30';
+    card.innerHTML = `
+      <div class="comp-card-icon">${comp.icon}</div>
+      <div class="comp-card-name" style="color:${comp.color}">${comp.name}</div>
+      <div class="comp-card-score" style="color:${comp.color}">${got}/${max}</div>
+      <div class="comp-card-bar"><div class="comp-card-fill" id="cf${i}" style="background:${comp.color}"></div></div>
+      <div class="comp-card-tip">${compTips[i]}</div>
+    `;
+    report.appendChild(card);
+    setTimeout(() => {
+      document.getElementById(`cf${i}`).style.width = pctComp + '%';
+    }, 300 + i * 100);
+  });
+
+  // Strategies
+  const sl = document.getElementById('strategiesList');
+  sl.innerHTML = STRATEGIES.map((s, i) => `
+    <div class="strategy-item">
+      <div class="strategy-num" style="background:${COMPONENTS[i % 5].color}20;color:${COMPONENTS[i % 5].color}">${i+1}</div>
+      <div class="strategy-text"><strong>${s.title}</strong>${s.text}</div>
+    </div>
+  `).join('');
+
+  showScreen('results');
+}
+
+function restartGame() {
+  startGame();
+}
+</script>
+</body>
+</html>
